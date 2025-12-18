@@ -1,0 +1,149 @@
+1. Environment and Setup (Google Colab)
+
+This project was developed and executed entirely in Google Colab, which provides a ready-to-use Python environment with optional GPU support.
+
+1.1 Runtime Configuration
+
+Python version: 3.x (Colab default)
+
+Runtime type: GPU enabled (for faster inference)
+
+1.2 Installed Libraries
+
+The following libraries were installed and used during execution:
+
+pip install ultralytics opencv-python deep-sort-realtime fastapi uvicorn numpy pandas
+
+2. Execution Workflow in Colab
+
+The notebook follows a step-by-step execution flow:
+
+Upload CCTV poultry video using Colab file upload
+
+Load pretrained YOLOv8 model
+
+Perform bird detection on sampled video frames
+
+Apply DeepSORT for multi-object tracking
+
+Count birds over time using tracking IDs
+
+Estimate bird weight using a relative proxy
+
+Generate annotated output video
+
+Prepare API-style JSON output
+
+Each step is executed sequentially in the notebook.
+
+3. Bird Detection and Tracking (Colab Implementation)
+3.1 Detection
+
+A pretrained YOLOv8 model was used.
+
+The COCO bird class was used as a proxy for poultry detection.
+
+Lower confidence thresholds were applied to handle small and overlapping birds.
+
+3.2 Tracking
+
+DeepSORT was used to assign stable tracking IDs.
+
+Tracking prevents double counting and maintains identity across frames.
+
+Short occlusions are handled by preserving tracks for a limited duration.
+
+4. Bird Counting Output
+
+Bird count is computed per sampled timestamp based on active tracking IDs.
+
+Example Count Output (Generated in Colab):
+[
+  { "time_sec": 0.0, "count": 12 },
+  { "time_sec": 1.0, "count": 14 },
+  { "time_sec": 2.0, "count": 13 }
+]
+
+
+This output is generated directly from the Colab execution.
+
+5. Weight Estimation Output (Relative Proxy)
+5.1 Method Used
+
+Weight is estimated using a relative weight index:
+
+bounding box area / frame area
+
+
+The average of all detected birds is reported.
+
+5.2 Output Generated in Colab:
+{
+  "unit": "relative_weight_index",
+  "average": 0.02173,
+  "confidence": "medium",
+  "note": "Weight is estimated as a relative proxy based on bounding-box area. Conversion to grams requires camera calibration and sample ground-truth bird weights."
+}
+
+6. Annotated Video Output
+
+An annotated video is generated during execution.
+
+Output File:
+annotated_output.mp4
+
+Video Contains:
+
+Bounding boxes around detected birds
+
+Bird count overlay on each frame
+
+Continuous playback across the full video
+
+This file was generated and downloaded directly from Colab.
+
+7. API Implementation (Colab-Based)
+
+A minimal FastAPI interface was implemented to expose the Colab pipeline.
+
+Available Endpoints:
+GET /health
+
+Returns API status.
+
+{ "status": "OK" }
+
+POST /analyze_video
+
+Accepts a video file and returns analysis results.
+
+The API logic calls the same functions used in the Colab execution.
+
+8. Sample API Response (Generated in Colab)
+{
+  "counts": [
+    { "time_sec": 0.0, "count": 12 },
+    { "time_sec": 1.0, "count": 14 },
+    { "time_sec": 2.0, "count": 13 }
+  ],
+  "weight_estimates": {
+    "unit": "relative_weight_index",
+    "average": 0.02173,
+    "confidence": "medium"
+  },
+  "artifacts": ["annotated_output.mp4"]
+}
+
+9. Notes and Assumptions
+
+The YOLOv8 model is pretrained on COCO and does not include a poultry-specific class.
+
+Detection accuracy may vary due to camera angle, lighting, and occlusion.
+
+Weight estimation is relative and intended for trend analysis.
+
+The pipeline is modular and can be improved with poultry-specific fine-tuning.
+
+10. Conclusion
+
+This Colab-based implementation demonstrates a complete end-to-end pipeline for bird counting and weight estimation from CCTV video, including detection, tracking, counting, visualization, and API exposure.

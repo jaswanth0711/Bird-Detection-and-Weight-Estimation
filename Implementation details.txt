@@ -1,0 +1,54 @@
+Implementation Details
+Bird Counting Method (Detection + Tracking)
+
+Bird counting is performed using a two-stage approach combining object detection and multi-object tracking.
+
+Detection
+A pretrained YOLOv8 model is used to detect birds in each video frame.
+The COCO bird class is used as a proxy for poultry detection. Each detection provides a bounding box and confidence score.
+To reduce computation while maintaining accuracy, frames are sampled at a lower effective FPS.
+
+Tracking
+DeepSORT is applied on top of the detections to assign stable tracking IDs to birds across consecutive frames.
+Tracking enables the system to:
+
+Avoid double counting the same bird
+
+Maintain bird identity over time
+
+Handle short-term occlusions by preserving tracks for a limited duration
+
+Counting Logic
+At each sampled timestamp, the total number of active unique tracking IDs is counted.
+This produces a time-series output of bird counts, representing the number of birds present in the scene over time.
+
+Weight Estimation Approach (Relative Proxy)
+
+True bird weight measurements are not available in the video data. Therefore, a relative weight estimation approach is implemented.
+
+Weight Proxy Calculation
+For each detected bird, a relative weight index is computed as:
+
+Relative Weight Index = Bounding Box Area / Frame Area
+
+
+This value serves as a proxy for bird size, where larger birds generally occupy a larger area in the frame.
+
+Aggregation
+The average of all relative weight indices across detections is reported as the overall weight estimate for the video segment.
+
+Assumptions and Limitations
+
+The relative weight index provides comparative weight trends, not absolute weight in grams.
+
+Conversion to real-world weight requires:
+
+Camera calibration (pixel-to-centimeter mapping)
+
+Camera height and angle
+
+Sample ground-truth bird weights for regression
+
+The proxy is robust to missing detections by safely defaulting when no valid detections are available.
+
+This implementation demonstrates a practical and scalable approach to bird counting and weight estimation using CCTV video, while clearly stating assumptions and limitations.

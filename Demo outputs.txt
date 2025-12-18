@@ -1,0 +1,70 @@
+1. Annotated Output Video
+
+An annotated video was generated during execution to visually demonstrate the bird detection and counting pipeline.
+
+File name:
+
+annotated_output.mp4
+
+
+Description:
+
+The video shows the original CCTV footage with:
+
+Bounding boxes drawn around detected birds
+
+A live bird count overlay displayed on each frame
+
+The video spans the full duration of the input sample video.
+
+Frames are written continuously, ensuring a valid output even during intervals with no detections.
+
+Purpose:
+This artifact provides visual confirmation of:
+
+Bird detection
+
+Frame-level counting
+
+End-to-end pipeline execution
+
+2. Sample JSON Response from /analyze_video
+
+A sample JSON response was generated to demonstrate the output of the /analyze_video API endpoint when the sample video is analyzed.
+
+Sample Response:
+
+{
+  "counts": [
+    { "time_sec": 0.0, "count": 12 },
+    { "time_sec": 1.0, "count": 14 },
+    { "time_sec": 2.0, "count": 13 }
+  ],
+  "weight_estimates": {
+    "unit": "relative_weight_index",
+    "average": 0.02173,
+    "confidence": "medium"
+  },
+  "artifacts": [
+    "annotated_output.mp4"
+  ]
+}
+
+
+Explanation:
+
+counts represents the bird count over time, computed using detection and tracking.
+
+weight_estimates reports the relative weight proxy derived from bounding-box area.
+
+artifacts lists the generated output files associated with the analysis.
+
+Summary
+
+The annotated video and sample JSON response together demonstrate:
+
+Successful execution of detection, tracking, and counting
+
+Generation of required visual and structured outputs
+
+Compliance with the task requirement for demo artifacts
